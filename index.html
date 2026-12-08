@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F8E6DD">
+  <title>nuvo — Banking that keeps up with freelance life</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --u: clamp(.8px, .06944vw, 1px);
+      --peach: #F8E6DD;
+      --paper: #FAF9F5;
+      --ink: #151615;
+      --soft-ink: #696C64;
+      --muted: #C3C4C1;
+      --coral: #FE8A70;
+      --cta-coral: #FA7F62;
+      --negative: #E5714D;
+      --dark-card: #2C3426;
+      --chips: #EFF2E9;
+      color-scheme: light;
+      font-family: "Instrument Sans", Arial, sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { min-width: 320px; min-height: 100%; margin: 0; }
+    body { background: var(--peach); color: var(--ink); }
+    button { font: inherit; }
+
+    .hero {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 100vh;
+      min-height: 100svh;
+      overflow: hidden;
+      background: var(--peach);
+    }
+
+    .copy-panel {
+      position: relative;
+      z-index: 1;
+      grid-column: 2;
+      grid-row: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: 28px clamp(28px, 4.45vw, 68px) 25px;
+      background: var(--paper);
+    }
+
+    .visual-column {
+      position: relative;
+      grid-column: 1;
+      grid-row: 1;
+      min-width: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+    }
+
+    .photo-frame {
+      position: absolute;
+      inset: calc(8 * var(--u)) 3.45vw calc(8 * var(--u)) calc(8 * var(--u));
+      overflow: hidden;
+      isolation: isolate;
+      border-radius: clamp(20px, 1.8vw, 28px);
+      background: #394737;
+      box-shadow: 0 14px 42px rgba(67, 55, 40, .1);
+    }
+
+    .scene-video, .still-frame, .scene-shade {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .scene-video {
+      z-index: -2;
+      object-fit: cover;
+      object-position: 50% 50%;
+      opacity: 0;
+      transition: opacity .8s ease;
+    }
+    .scene-video.is-ready { opacity: 1; }
+
+    .still-frame {
+      z-index: -2;
+      display: none;
+      opacity: 0;
+      transition: opacity .35s ease;
+    }
+    .still-frame.is-ready { opacity: 1; }
+
+    .scene-shade {
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(20, 27, 21, .08) 0%, rgba(20, 27, 21, 0) 38%, rgba(20, 27, 21, .08) 60%, rgba(20, 27, 21, .46) 100%);
+    }
+
+    .dust {
+      position: absolute;
+      top: 5%;
+      left: 7%;
+      width: 88%;
+      height: 18%;
+      overflow: visible;
+      opacity: .8;
+      pointer-events: none;
+    }
+
+    .bank-card {
+      position: absolute;
+      border-radius: 16px;
+      box-shadow: 0 18px 42px rgba(29, 34, 27, .19), 0 3px 8px rgba(29, 34, 27, .1);
+      will-change: transform, opacity;
+    }
+
+    .balance-card {
+      z-index: 2;
+      top: 13.5%;
+      left: 8.5%;
+      width: 56%;
+      min-height: 168px;
+      padding: 20px 21px 17px;
+      color: #fffaf6;
+      background: var(--coral);
+      transform: rotate(-4deg);
+    }
+
+    .balance-top, .balance-bottom, .account-row, .card-top, .invoice-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .eyebrow {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .balance-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #283226;
+      box-shadow: 0 0 0 3px rgba(40, 50, 38, .11);
+    }
+
+    .balance-amount {
+      margin: 18px 0 12px;
+      font-size: clamp(30px, 2.65vw, 39px);
+      font-weight: 500;
+      letter-spacing: -.055em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .balance-bottom { align-items: flex-end; }
+
+    .today-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 0 9px;
+      border-radius: 20px;
+      color: #5d4035;
+      background: #fff7ee;
+      font-size: 10px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .view-detail {
+      padding-bottom: 2px;
+      border-bottom: 1px solid rgba(255,255,255,.75);
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      white-space: nowrap;
+    }
+
+    .activity-card {
+      z-index: 3;
+      top: 35%;
+      left: 12%;
+      width: 72%;
+      padding: 12px 15px 10px;
+      border: 1px solid rgba(255,255,255,.54);
+      border-radius: 15px;
+      color: #242821;
+      background: rgba(250, 250, 245, .73);
+      box-shadow: 0 16px 42px rgba(29, 34, 27, .17), inset 0 1px 0 rgba(255,255,255,.45);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transform: rotate(2deg);
+    }
+
+    .account-row {
+      min-height: 45px;
+      gap: 12px;
+      border-bottom: 1px solid rgba(42, 48, 39, .1);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .account-name { display: flex; align-items: center; gap: 9px; }
+
+    .account-mark {
+      display: grid;
+      width: 26px;
+      height: 26px;
+      place-items: center;
+      border-radius: 8px;
+      color: #f9f8f2;
+      background: #777e67;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 17px;
+      font-style: italic;
+    }
+
+    .positive-amount {
+      color: #526148;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .expense-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 38px;
+      padding: 0 2px;
+      border-bottom: 1px solid rgba(42, 48, 39, .08);
+      color: #52564d;
+      font-size: 10px;
+    }
+
+    .expense-chip {
+      padding: 5px 8px;
+      border-radius: 20px;
+      color: var(--negative);
+      background: #fff1eb;
+      font-size: 9px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .invoice-row {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 7px;
+      min-height: 57px;
+      padding: 10px 1px 1px;
+      font-size: 9px;
+    }
+
+    .invoice-row strong { font-size: 10px; font-weight: 600; }
+    .reminder-link { color: #646a5b; font-size: 7px; font-weight: 700; letter-spacing: .1em; }
+
+    .debit-card {
+      z-index: 4;
+      top: 57%;
+      right: 6%;
+      width: 42%;
+      min-height: 183px;
+      padding: 17px 18px;
+      color: #f6f5ee;
+      background: var(--dark-card);
+      transform: rotate(5deg);
+    }
+
+    .card-top { align-items: flex-start; }
+    .card-type { display: flex; flex-direction: column; gap: 5px; }
+    .card-type strong { font-size: 12px; font-weight: 500; }
+    .card-type span { color: rgba(246,245,238,.67); font-size: 9px; }
+    .card-chip {
+      width: 24px;
+      height: 18px;
+      border: 1px solid rgba(246,245,238,.5);
+      border-radius: 5px;
+      background: linear-gradient(90deg, transparent 31%, rgba(246,245,238,.34) 32%, rgba(246,245,238,.34) 36%, transparent 37%), linear-gradient(0deg, transparent 46%, rgba(246,245,238,.34) 47%, rgba(246,245,238,.34) 52%, transparent 53%);
+    }
+
+    .card-logo {
+      margin-top: 40px;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 58px;
+      font-style: italic;
+      letter-spacing: -.08em;
+      line-height: .8;
+    }
+
+    .corner-greeting {
+      position: absolute;
+      z-index: 5;
+      bottom: 5.2%;
+      left: 7.5%;
+      color: white;
+      text-shadow: 0 2px 15px rgba(0,0,0,.2);
+    }
+
+    .corner-greeting p { margin: 0; font-size: clamp(38px, 4vw, 58px); font-weight: 500; letter-spacing: -.065em; line-height: .98; }
+    .corner-greeting .serif { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-style: italic; letter-spacing: -.045em; }
+
+    .site-header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      min-height: 46px;
+      will-change: transform, opacity;
+    }
+
+    .icon-button {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      place-items: center;
+      border: 1px solid rgba(21,22,21,.07);
+      border-radius: 10px;
+      color: var(--ink);
+      background: #f2f0eb;
+      cursor: pointer;
+    }
+
+    .menu-lines { display: flex; flex-direction: column; gap: 4px; }
+    .menu-lines i { display: block; width: 14px; height: 1.5px; border-radius: 2px; background: currentColor; }
+
+    .brand-wordmark {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--ink);
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 31px;
+      font-style: italic;
+      letter-spacing: -.07em;
+      line-height: 1;
+      text-decoration: none;
+    }
+
+    .profile-button {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--dark-card);
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .profile-glyph { position: relative; display: block; width: 17px; height: 17px; margin: auto; }
+    .profile-glyph::before { position: absolute; top: 1px; left: 6px; width: 6px; height: 6px; border-radius: 50%; background: #eff0e9; content: ""; }
+    .profile-glyph::after { position: absolute; bottom: 1px; left: 3px; width: 12px; height: 7px; border-radius: 8px 8px 5px 5px; background: #eff0e9; content: ""; }
+
+    .copy-main {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 30px 0 34px;
+    }
+
+    .copy-content { width: 100%; max-width: 620px; text-align: center; }
+
+    .auth-content {
+      display: none;
+      width: 100%;
+      max-width: 410px;
+      margin: 0 auto;
+      text-align: left;
+    }
+
+    .hero.show-login .copy-content { display: none; }
+    .hero.show-login .auth-content { display: block; }
+
+    .auth-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #777a72;
+      font-size: 11px;
+      text-decoration: none;
+    }
+    .auth-back span { color: var(--ink); font-size: 16px; }
+
+    .auth-kicker {
+      margin: 28px 0 11px;
+      color: #9a9b94;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .auth-heading {
+      margin: 0;
+      font-size: clamp(40px, 3.5vw, 51px);
+      font-weight: 500;
+      letter-spacing: -.065em;
+      line-height: .98;
+    }
+
+    .auth-heading .headline-serif { display: block; margin-top: 3px; }
+
+    .auth-intro {
+      margin: 15px 0 26px;
+      color: var(--soft-ink);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .login-form { display: flex; flex-direction: column; }
+    .field-label { margin: 0 0 8px; color: #45483f; font-size: 11px; font-weight: 600; }
+    .password-label { margin-top: 18px; }
+
+    .field-control {
+      width: 100%;
+      height: 48px;
+      padding: 0 14px;
+      border: 1px solid #e7e4dc;
+      border-radius: 10px;
+      outline: none;
+      color: var(--ink);
+      background: #fff;
+      font: inherit;
+      font-size: 13px;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .field-control::placeholder { color: #b2b2ac; }
+    .field-control:focus { border-color: #b6a99a; box-shadow: 0 0 0 3px rgba(250,127,98,.12); }
+    .password-wrap { position: relative; }
+    .password-wrap .field-control { padding-right: 64px; }
+
+    .show-password {
+      position: absolute;
+      top: 0;
+      right: 12px;
+      height: 48px;
+      padding: 0 3px;
+      border: 0;
+      color: #73766e;
+      background: transparent;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .form-links {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 15px 0 21px;
+      color: #a0a19a;
+      font-size: 9px;
+    }
+
+    .forgot-link {
+      padding: 0;
+      border: 0;
+      color: #5c6254;
+      background: transparent;
+      font: inherit;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .login-submit {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      height: 48px;
+      padding: 5px 6px 5px 18px;
+      border: 0;
+      border-radius: 999px;
+      color: #fffaf6;
+      background: var(--cta-coral);
+      box-shadow: 0 8px 18px rgba(250,127,98,.16);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .login-submit:hover { transform: translateY(-2px); box-shadow: 0 12px 22px rgba(250,127,98,.23); }
+    .login-submit .arrow-box { width: 36px; height: 36px; }
+    .auth-status { min-height: 14px; margin: 11px 0 0; color: #8b5d4f; font-size: 10px; }
+    .auth-demo-note { margin: 6px 0 0; color: #898b84; font-size: 10px; }
+    .auth-demo-note a { color: #4a5142; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+    .headline {
+      margin: 0;
+      font-size: clamp(50px, 4.45vw, 66px);
+      font-weight: 500;
+      letter-spacing: -.065em;
+      line-height: .98;
+    }
+
+    .headline-line {
+      display: block;
+      overflow: hidden;
+      padding: 0 .025em .035em;
+    }
+
+    .headline-ink { display: inline-block; font-stretch: 95%; will-change: transform, opacity; }
+    .headline-serif { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-style: italic; letter-spacing: -.035em; }
+
+    .lede {
+      margin: 27px 0 0;
+      color: var(--soft-ink);
+      font-size: 16px;
+      font-weight: 400;
+      letter-spacing: -.012em;
+      line-height: 1.55;
+      will-change: transform, opacity;
+    }
+
+    .cta-stage {
+      position: relative;
+      height: 45px;
+      margin-top: 31px;
+    }
+
+    .cta {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 151px;
+      height: 45px;
+      padding: 5px 5px 5px 20px;
+      border: 0;
+      border-radius: 999px;
+      color: #fffaf6;
+      background: var(--cta-coral);
+      box-shadow: 0 8px 18px rgba(250,127,98,.19);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transform: translateX(-50%);
+      transition: transform .22s ease, box-shadow .22s ease;
+      will-change: translate, opacity;
+    }
+
+    .cta:hover, .cta:focus-visible { transform: translateX(-50%) translateY(-2px); box-shadow: 0 12px 22px rgba(250,127,98,.25); }
+    .cta:focus-visible { outline: 2px solid #252b21; outline-offset: 3px; }
+    .arrow-box { display: grid; width: 35px; height: 35px; place-items: center; border-radius: 50%; background: #253024; }
+    .arrow-box svg { width: 14px; height: 14px; }
+
+    .login-shortcut { margin: 15px 0 0; color: #a0a19a; font-size: 10px; }
+    .login-shortcut a { color: #555b4d; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+    .facts {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #a4a59f;
+      font-size: 11px;
+      letter-spacing: .005em;
+    }
+
+    .fact-dot { width: 3px; height: 3px; border-radius: 50%; background: #c3c4c1; }
+
+    @media (max-width: 1100px) and (min-width: 761px) {
+      .hero { grid-template-columns: 48% 52%; }
+      .photo-frame { inset: 18px 12px 18px 18px; object-position: 50% 32%; }
+      .scene-video { object-position: 50% 32%; }
+      .copy-panel { padding-right: 34px; padding-left: 34px; }
+      .headline { font-size: clamp(48px, 5.1vw, 60px); }
+      .balance-card { left: 7%; width: 66%; }
+      .activity-card { left: 8%; width: 82%; }
+      .debit-card { right: 4%; width: 47%; }
+      .card-logo { font-size: 48px; }
+    }
+
+    @media (max-width: 760px) {
+      :root { --u: 1px; }
+      .hero { display: flex; flex-direction: column; min-height: 100svh; overflow: visible; }
+      .copy-panel {
+        order: 0;
+        min-height: 690px;
+        min-height: max(690px, 100svh);
+        padding: 18px 24px 23px;
+      }
+      .site-header { min-height: 42px; }
+      .icon-button, .profile-button { width: 36px; height: 36px; border-radius: 9px; }
+      .brand-wordmark { font-size: 29px; }
+      .copy-main { padding: 45px 0 36px; }
+      .copy-content { max-width: 540px; }
+      .headline { font-size: clamp(46px, 11vw, 64px); line-height: .96; }
+      .lede { margin-top: 22px; font-size: 15px; line-height: 1.52; }
+      .cta-stage { margin-top: 27px; }
+      .facts { font-size: 10px; }
+      .visual-column { order: 1; min-height: 780px; height: 92svh; max-height: 940px; padding: 0 14px 14px; }
+      .photo-frame { inset: 0 14px 14px; border-radius: 24px; }
+      .scene-video { object-position: 50% 50%; }
+      .balance-card { top: 10%; left: 6%; width: 67%; min-height: 156px; padding: 17px 17px 14px; }
+      .balance-amount { margin: 16px 0 10px; font-size: 34px; }
+      .activity-card { top: 32%; left: 8%; width: 79%; padding: 10px 12px 8px; }
+      .account-row { min-height: 41px; }
+      .expense-row { min-height: 34px; }
+      .invoice-row { min-height: 52px; }
+      .debit-card { top: 57%; right: 5%; width: 51%; min-height: 164px; padding: 15px 16px; }
+      .card-logo { margin-top: 31px; font-size: 50px; }
+      .corner-greeting { bottom: 5%; left: 6%; }
+      .corner-greeting p { font-size: 48px; }
+    }
+
+    @media (max-width: 390px) {
+      .copy-panel { padding-right: 19px; padding-left: 19px; }
+      .headline { font-size: 45px; }
+      .lede { font-size: 14px; }
+      .visual-column { min-height: 720px; }
+      .balance-card { width: 72%; }
+      .debit-card { width: 55%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; }
+      .scene-video { display: none; }
+      .still-frame { display: block; }
+      .cta { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="hero" id="home" aria-label="nuvo freelance banking">
+    <section class="copy-panel" aria-label="nuvo account access">
+      <header class="site-header" data-enter="header">
+        <button class="icon-button" type="button" aria-label="Open menu">
+          <span class="menu-lines" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
+        <a class="brand-wordmark" href="#home" aria-label="nuvo home">nuvo</a>
+        <a class="profile-button" href="#login" aria-label="Log in"><span class="profile-glyph" aria-hidden="true"></span></a>
+      </header>
+
+      <div class="copy-main">
+        <div class="copy-content" id="home-copy">
+          <h1 class="headline" id="hero-title">
+            <span class="headline-line"><span class="headline-ink" data-enter="headline">Banking that</span></span>
+            <span class="headline-line"><span class="headline-ink" data-enter="headline">keeps up with</span></span>
+            <span class="headline-line"><span class="headline-ink headline-serif" data-enter="headline">freelance life</span></span>
+          </h1>
+          <p class="lede" data-enter="lede">One account for invoices, taxes and<br> getting paid from anywhere. No monthly<br> fees, no waiting for Monday.</p>
+          <div class="cta-stage">
+            <button class="cta" type="button" data-enter="cta">
+              <span>Open an account</span>
+              <span class="arrow-box" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" stroke="#F7F5EE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </button>
+          </div>
+          <p class="login-shortcut">Already with nuvo? <a href="#login">Log in</a></p>
+        </div>
+
+        <section class="auth-content" id="login-view" aria-labelledby="login-title">
+          <a class="auth-back" href="#home"><span aria-hidden="true">←</span> Back to home</a>
+          <p class="auth-kicker">Your nuvo account</p>
+          <h1 class="auth-heading" id="login-title">Welcome back<span class="headline-serif"> to your work.</span></h1>
+          <p class="auth-intro">Sign in to keep your freelance life moving.</p>
+
+          <form class="login-form">
+            <label class="field-label" for="login-email">Email address</label>
+            <input class="field-control" id="login-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+
+            <label class="field-label password-label" for="login-password">Password</label>
+            <div class="password-wrap">
+              <input class="field-control" id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+              <button class="show-password" type="button" aria-controls="login-password" aria-pressed="false">Show</button>
+            </div>
+
+            <div class="form-links">
+              <span>Secure access to your account</span>
+              <button class="forgot-link" type="button">Forgot password?</button>
+            </div>
+
+            <button class="login-submit" type="submit">
+              <span>Log in</span>
+              <span class="arrow-box" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" stroke="#F7F5EE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </button>
+            <p class="auth-status" aria-live="polite"></p>
+            <p class="auth-demo-note">New to nuvo? <a href="#home">Explore nuvo</a></p>
+          </form>
+        </section>
+      </div>
+
+      <footer class="facts" aria-label="Account facts">
+        <span>No monthly fees</span><span class="fact-dot" aria-hidden="true"></span><span>30+ currencies</span>
+      </footer>
+    </section>
+
+    <aside class="visual-column" aria-label="Coastal cliffs at golden hour">
+      <div class="photo-frame">
+        <video class="scene-video" muted loop playsinline preload="auto" aria-hidden="true">
+          <source src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/8c7344a4-d74c-4611-a9f5-bfe0125be0ef.mp4" type="video/mp4">
+        </video>
+        <canvas class="still-frame" aria-hidden="true"></canvas>
+        <div class="scene-shade" aria-hidden="true"></div>
+
+        <svg class="dust" viewBox="0 0 600 180" preserveAspectRatio="none" aria-hidden="true">
+          <circle cx="28" cy="65" r="1.1" fill="white"/><circle cx="95" cy="19" r="1.6" fill="white"/>
+          <circle cx="163" cy="82" r="1" fill="white"/><circle cx="254" cy="31" r="1.25" fill="white"/>
+          <circle cx="332" cy="70" r="1.5" fill="white"/><circle cx="403" cy="14" r="1" fill="white"/>
+          <circle cx="484" cy="56" r="1.3" fill="white"/><circle cx="565" cy="35" r="1" fill="white"/>
+        </svg>
+
+        <div class="bank-card balance-card" data-enter="card">
+          <div class="balance-top"><span class="eyebrow">Total balance</span><span class="balance-dot" aria-hidden="true"></span></div>
+          <p class="balance-amount">$24,318.40</p>
+          <div class="balance-bottom"><span class="today-chip">+$3,200 today</span><span class="view-detail">VIEW DETAIL</span></div>
+        </div>
+
+        <div class="bank-card activity-card" data-enter="card">
+          <div class="account-row">
+            <span class="account-name"><span class="account-mark">n</span>Westbrook Studio</span>
+            <span class="positive-amount">+$3,200</span>
+          </div>
+          <div class="expense-row"><span>Equipment rental</span><span class="expense-chip">−$640</span></div>
+          <div class="expense-row"><span>Workspace supplies</span><span class="expense-chip">−$15</span></div>
+          <div class="invoice-row"><strong>Invoice #0413 is due tomorrow</strong><span class="reminder-link">SEND A REMINDER ↗</span></div>
+        </div>
+
+        <div class="bank-card debit-card" data-enter="card">
+          <div class="card-top">
+            <div class="card-type"><strong>Virtual cart</strong><span>Debit</span></div>
+            <span class="card-chip" aria-hidden="true"></span>
+          </div>
+          <div class="card-logo">nuvo</div>
+        </div>
+
+        <div class="corner-greeting" data-enter="greeting">
+          <p>Hey,</p><p class="serif">it's nuvo!</p>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      const hero = document.querySelector('.hero');
+      const loginForm = document.querySelector('.login-form');
+      const authStatus = document.querySelector('.auth-status');
+      const passwordInput = document.querySelector('#login-password');
+      const showPassword = document.querySelector('.show-password');
+      const forgotPassword = document.querySelector('.forgot-link');
+      const pageTitle = document.title;
+
+      function syncPageView() {
+        const showingLogin = window.location.hash === '#login';
+        hero.classList.toggle('show-login', showingLogin);
+        document.title = showingLogin ? 'Log in to nuvo' : pageTitle;
+      }
+
+      window.addEventListener('hashchange', syncPageView);
+      syncPageView();
+
+      showPassword.addEventListener('click', () => {
+        const reveal = passwordInput.type === 'password';
+        passwordInput.type = reveal ? 'text' : 'password';
+        showPassword.textContent = reveal ? 'Hide' : 'Show';
+        showPassword.setAttribute('aria-pressed', String(reveal));
+      });
+
+      forgotPassword.addEventListener('click', () => {
+        authStatus.textContent = 'Password recovery is not connected in this demo yet.';
+      });
+
+      loginForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        authStatus.textContent = 'Sign-in is not connected in this demo yet.';
+      });
+
+      const video = document.querySelector('.scene-video');
+      const still = document.querySelector('.still-frame');
+      const frame = document.querySelector('.photo-frame');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let hasFrame = false;
+
+      function drawStill() {
+        if (!video.videoWidth || !video.videoHeight) return;
+        const rect = frame.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        const width = Math.round(rect.width * pixelRatio);
+        const height = Math.round(rect.height * pixelRatio);
+        if (still.width !== width || still.height !== height) {
+          still.width = width;
+          still.height = height;
+        }
+        const context = still.getContext('2d');
+        const scale = Math.max(width / video.videoWidth, height / video.videoHeight);
+        const drawWidth = video.videoWidth * scale;
+        const drawHeight = video.videoHeight * scale;
+        const tabletCrop = window.innerWidth > 760 && window.innerWidth <= 1100;
+        const objectY = tabletCrop ? .32 : .5;
+        const x = (width - drawWidth) / 2;
+        const y = (height - drawHeight) * objectY;
+        context.clearRect(0, 0, width, height);
+        context.drawImage(video, x, y, drawWidth, drawHeight);
+        still.classList.add('is-ready');
+        hasFrame = true;
+      }
+
+      function updateMotionPreference() {
+        if (reducedMotion.matches) {
+          video.pause();
+          if (hasFrame) drawStill();
+        } else if (hasFrame) {
+          still.classList.remove('is-ready');
+          video.classList.add('is-ready');
+          video.play().catch(() => {});
+        }
+      }
+
+      function onFirstFrameReady() {
+        drawStill();
+        if (reducedMotion.matches) {
+          video.pause();
+        } else {
+          video.classList.add('is-ready');
+          video.play().catch(() => {});
+        }
+      }
+
+      video.addEventListener('loadeddata', onFirstFrameReady, { once: true });
+      if (video.readyState >= 2) onFirstFrameReady();
+
+      video.addEventListener('seeked', drawStill);
+      reducedMotion.addEventListener?.('change', updateMotionPreference);
+      window.addEventListener('resize', () => { if (hasFrame) drawStill(); }, { passive: true });
+
+      if (!reducedMotion.matches && 'animate' in Element.prototype) {
+        const sharedTimeline = document.timeline;
+        const activeAnimations = [];
+        const add = (element, keyframes, timing) => {
+          const effect = new KeyframeEffect(element, keyframes, { ...timing, fill: 'both' });
+          const animation = new Animation(effect, sharedTimeline);
+          animation.onfinish = () => {
+            try { animation.commitStyles(); } catch (_) {}
+            animation.cancel();
+          };
+          activeAnimations.push(animation);
+          animation.play();
+        };
+
+        add(document.querySelector('[data-enter="header"]'), [
+          { opacity: 0, transform: 'translateY(-9px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ], { duration: 620, delay: 0, easing: 'cubic-bezier(.2,.7,.2,1)' });
+
+        document.querySelectorAll('[data-enter="headline"]').forEach((line, index) => {
+          add(line, [
+            { opacity: 0, transform: 'translateY(105%)' },
+            { opacity: 1, transform: 'translateY(0)' }
+          ], { duration: 730, delay: 220 + index * 260, easing: 'cubic-bezier(.18,.72,.24,1)' });
+        });
+
+        add(document.querySelector('[data-enter="lede"]'), [
+          { opacity: 0, transform: 'translateY(18px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ], { duration: 620, delay: 1110, easing: 'cubic-bezier(.2,.7,.2,1)' });
+
+        add(document.querySelector('[data-enter="cta"]'), [
+          { opacity: 0, translate: '0 15px' },
+          { opacity: 1, translate: '0 0' }
+        ], { duration: 700, delay: 1600, easing: 'cubic-bezier(.2,.7,.2,1)' });
+
+        document.querySelectorAll('[data-enter="card"]').forEach((card, index) => {
+          const rotation = [-4, 2, 5][index];
+          add(card, [
+            { opacity: 0, transform: `translateY(22px) rotate(${rotation - 4}deg) scale(.97)` },
+            { opacity: 1, transform: `translateY(0) rotate(${rotation}deg) scale(1)` }
+          ], { duration: 820, delay: 330 + index * 210, easing: 'cubic-bezier(.16,.76,.25,1)' });
+        });
+
+        add(document.querySelector('[data-enter="greeting"]'), [
+          { opacity: 0, transform: 'translateY(14px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ], { duration: 720, delay: 1050, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      }
+    })();
+  </script>
+</body>
+</html>
