@@ -147,6 +147,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
             flag = conn.execute("SELECT value FROM secrets WHERE key='flag'").fetchone()[0]
             conn.close()
             return self._json(200, {"ok": True, "flag": flag, "round": get_round()})
+        if parsed.path == "/api/admin/logs":
+            if not ADMIN_KEY or not hmac.compare_digest(self.headers.get("X-Admin-Key", ""), ADMIN_KEY):
+                return self._json(403, {"ok": False, "error": "forbidden"})
+            try:
+                with open(LOG_PATH, "r", encoding="utf-8", errors="replace") as handle:
+                    lines = handle.readlines()[-300:]
+            except OSError:
+                lines = []
+            return self._json(200, {"ok": True, "lines": lines})
         return self._json(404, {"ok": False, "error": "not found"})
 
     def do_POST(self):
