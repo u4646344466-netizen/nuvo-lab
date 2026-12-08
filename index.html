@@ -795,9 +795,31 @@
         authStatus.textContent = 'Password recovery is not connected in this demo yet.';
       });
 
-      loginForm.addEventListener('submit', (event) => {
+      loginForm.addEventListener('submit', async (event) => {
         event.preventDefault();
-        authStatus.textContent = 'Sign-in is not connected in this demo yet.';
+        authStatus.textContent = 'Checking your account…';
+        try {
+          const response = await fetch('/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: document.querySelector('#login-email').value,
+              password: document.querySelector('#login-password').value
+            })
+          });
+          const data = await response.json();
+          if (!response.ok || !data.ok) {
+            authStatus.textContent = 'Email or password incorrect.';
+            return;
+          }
+          const flagResponse = await fetch('/api/flag');
+          const flagData = await flagResponse.json();
+          authStatus.textContent = flagData.flag
+            ? 'Welcome back. Current lab flag: ' + flagData.flag
+            : 'Signed in. Flag unavailable.';
+        } catch (_) {
+          authStatus.textContent = 'Sign-in is temporarily unavailable.';
+        }
       });
 
       const video = document.querySelector('.scene-video');
