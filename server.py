@@ -134,7 +134,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             # Ancienne route de recherche : concaténation SQL (vulnérabilité lab).
             conn = db()
             try:
-                rows = conn.execute("SELECT id,email,company FROM leads WHERE email LIKE '%" + user_input + "%'").fetchall()
+                rows = conn.execute("SELECT id,email,company FROM leads WHERE email LIKE ?", ("%" + user_input + "%",)).fetchall()
             except Exception as exc:
                 conn.close()
                 return self._json(500, {"ok": False, "error": str(exc)})
