@@ -65,9 +65,12 @@ def init_db():
     CREATE TABLE IF NOT EXISTS leads (id INTEGER PRIMARY KEY, email TEXT, company TEXT);
     CREATE TABLE IF NOT EXISTS secrets (key TEXT PRIMARY KEY, value TEXT);
     """)
+    client_password = os.environ.get("CLIENT_PASSWORD")
+    if not client_password:
+        raise SystemExit("CLIENT_PASSWORD est requis pour initialiser le compte client")
     if conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
         conn.execute("INSERT INTO users (email,password,role) VALUES (?,?,?)",
-                     ("client@nuvo.test", hash_password("Password123!"), "client"))
+                     ("client@nuvo.test", hash_password(client_password), "client"))
         conn.execute("INSERT INTO users (email,password,role) VALUES (?,?,?)",
                      ("admin@nuvo.test", hash_password(secrets.token_urlsafe(32)), "admin"))
     if conn.execute("SELECT COUNT(*) FROM leads").fetchone()[0] == 0:
